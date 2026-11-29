@@ -1,0 +1,41 @@
+{
+  "generatedAt": "2026-11-29",
+  "site": "https://minelliongames.com/",
+  "catalogVersion": "1.21+ (v9 hot-patch)",
+  "totals": {
+    "entities": 538,
+    "mobs": 100,
+    "blocks": 154,
+    "items": 164,
+    "world": 120,
+    "prompts": 100,
+    "aliases": 115,
+    "minValidAnswersPerPrompt": 5
+  },
+  "telemetryGapFixes": [
+    {
+      "promptId": "blk-modern",
+      "prompt": "Name a Minecraft block added in updates 1.19–1.21",
+      "observedHitRateBefore": "0% (0/3)",
+      "validPoolBefore": 22,
+      "validPoolAfter": 50,
+      "examplesAdded": ["Sculk", "Sculk Shrieker", "Mud", "Cherry Planks", "Decorated Pot", "Block of Bamboo", "Block of Resin", "Eyeblossom"]
+    },
+    {
+      "promptId": "itm-unstackable",
+      "prompt": "Name a Minecraft item that cannot stack (max stack size 1)",
+      "observedHitRateBefore": "28.3% (13/46)",
+      "validPoolBefore": 53,
+      "validPoolAfter": 92,
+      "examplesAdded": ["Diamond Helmet", "Netherite Chestplate", "Milk Bucket", "Potion of Healing", "Enchanted Book", "Minecart", "Oak Boat", "Red Bed", "Goat Horn"]
+    },
+    {
+      "promptId": "itm-trim",
+      "prompt": "Name a Minecraft Armor Trim Smithing Template",
+      "observedHitRateBefore": "50.0% (2/4)",
+      "aliasesCoveredBefore": 1,
+      "aliasesCoveredAfter": 18,
+      "collisionGuards": ["Excluded bare 'vex' (collides with Vex mob)", "Excluded bare 'ward' (collides with Music Disc Ward)", "Excluded bare 'eye'"]
+    }
+  ]
+}
