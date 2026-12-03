@@ -1,8 +1,8 @@
 {
   "name": "minecraft-trivia-bot-engine",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "Zero-LLM multiplayer trivia bot persona engine (5 Minecraft AI archetypes, fuse-panic timing, 2-stage typing previews) + 538-entity 1.21+ catalog resolver in vanilla ESM.",
+  "description": "Zero-LLM multiplayer trivia bot persona engine (5 Minecraft AI archetypes, fuse-panic timing, 2-stage typing previews), multi-candidate collision-safe resolver, and zero-false-positive nickname guard in vanilla ESM.",
   "homepage": "https://minelliongames.com/",
   "repository": {
     "type": "git",
@@ -13,7 +13,8 @@
     ".": "./src/index.js",
     "./party-bots": "./src/partyBots.js",
     "./strata-scorer": "./src/strataScorer.js",
-    "./answer-resolver": "./src/answerResolver.js"
+    "./answer-resolver": "./src/answerResolver.js",
+    "./nick-validator": "./src/nickValidator.js"
   },
   "scripts": {
     "test": "node --test test/engine.test.mjs",

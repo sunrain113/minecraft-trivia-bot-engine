@@ -1,16 +1,28 @@
-# minecraft-trivia-bot-engine
+# minecraft-trivia-bot-engine (`v1.1.0`)
 
-Zero-dependency vanilla ESM toolkit behind **[Minellion Games](https://minelliongames.com/)** — an independent, free, zero-login browser Minecraft 1.21+ reverse-trivia game.
+Zero-dependency vanilla ESM toolkit behind **[Minellion Games](https://minelliongames.com/)** — an independent, free, zero-login browser Minecraft 1.21+ reverse-trivia game spanning **829 curated entities**.
 
-This repository open-sources three lightweight client-side systems designed for instant-load browser games (zero runtime UI frameworks, zero WebSocket servers, zero LLM API latency):
+This repository open-sources four lightweight client-side systems designed for instant-load browser games (zero runtime UI frameworks, zero WebSocket servers, zero LLM API latency):
 
 1. **Zero-LLM Multiplayer Trivia Bot Persona Engine (`src/partyBots.js`)** — Powering the Solo vs. AI Ring mode on **[Creeper Party](https://minelliongames.com/creeper-party)** with 5 distinct Minecraft-archetype bots (`RedstoneBot`, `WardenAI`, `BlazeCore`, `EndermanAI`, `GolemBot`), category specialties, fuse-panic adrenaline, low-heart clutch XP hunting, 35% second-wind panic recovery, and 2-stage live typing previews (`typing: Soul...`).
-2. **Two-Pass Collision-Safe Answer Resolver (`src/answerResolver.js`)** — Normalizes player shorthand, strips articles/plurals, resolves armor trim & item aliases without cross-category collisions (e.g., keeping `vex` mapped to the hostile mob while `vex trim` maps to `Vex Armor Trim`), and applies bounded Levenshtein typo recovery under a 25-second clock.
-3. **Minecraft Strata Rarity Scorer (`src/strataScorer.js`)** — Maps entity pick percentages to excavation depth (`Y+64` Surface down to `Y-64` Bedrock) and 5 Pickaxe ranks, used across the Daily Dig and **[Live Global Leaderboards](https://minelliongames.com/leaderboard)**.
+2. **Multi-Candidate Collision-Safe Answer Resolver (`src/answerResolver.js`)** — Upgraded in `v1.1.0` to index candidate buckets per alias/normalized name, holding non-matching prompt candidates (`mismatchCandidate`) instead of aborting early so ambiguous shorthand like `fossil` cleanly resolves `Nether Fossil` for structure prompts and `Bone Block` for block prompts, alongside bounded Levenshtein typo recovery.
+3. **Zero-False-Positive Leaderboard Nickname Guard (`src/nickValidator.js`)** — Added in `v1.1.0` to protect **[Live Global Leaderboards](https://minelliongames.com/leaderboard)** against URL spam, zero-width character spoofing, and leetspeak profanity while staying 100% false-positive-free for real Minecraft handles (`Warden`, `Wither`, `Nether`, `Fossil`, `Blaze`, `Creeper`, `Shulker`, `Enderman`).
+4. **Minecraft Strata Rarity Scorer (`src/strataScorer.js`)** — Maps entity pick percentages to excavation depth (`Y+64` Surface down to `Y-64` Bedrock) and 5 Pickaxe ranks, used across the Daily Dig and **[Unlimited Practice](https://minelliongames.com/unlimited)**.
 
-> **Live Demo:** Play the full 538-entity 1.21+ game free (no sign-up, desktop & mobile) at **[minelliongames.com](https://minelliongames.com/)**, battle the 5 AI bots in **[Creeper Party](https://minelliongames.com/creeper-party)**, or browse the **[Minecraft 1.21+ Rarity Guide](https://minelliongames.com/rarity-guide)**.
+> **Live Game & Interactive Demo:**
+> - Play the full **829-entity** 1.21+ game free (no sign-up, desktop & mobile): **[minelliongames.com](https://minelliongames.com/)**
+> - Try the static browser sandbox (`docs/index.html`): **[sunrain113.github.io/minecraft-trivia-bot-engine](https://sunrain113.github.io/minecraft-trivia-bot-engine/)**
+> - Battle the 5 AI bots: **[Creeper Party](https://minelliongames.com/creeper-party)** · Browse entities: **[Rarity Guide](https://minelliongames.com/rarity-guide)**
 >
 > *(Independent fan-made browser project — not affiliated with Mojang, Microsoft, or minellion.io.)*
+
+---
+
+## What's New in `v1.1.0`
+
+- **Multi-candidate resolver bucket fix (`src/answerResolver.js`):** When scaling from 538 to **829 entities**, multiple valid entries began sharing shorthand aliases or plural forms across categories. `createResolver` now stores candidate arrays per normalized form/alias and defers returning `status: "mismatch"` until every exact/alias candidate has been checked against `matchesPrompt(cand, prompt)`.
+- **Family-friendly public nickname validator (`src/nickValidator.js`):** Strips zero-width/control characters, blocks URLs/handles and obfuscated profanity, and includes unit tests verifying zero false positives across Minecraft mob/biome/block names.
+- **Static interactive sandbox (`docs/index.html`):** Client-side playground for testing collision-safe answers, bot fuse timing, and nickname checks in any modern browser.
 
 ---
 
@@ -63,47 +75,54 @@ import {
   createResolver,
   simulateBotTurn,
   calcPickPct,
-  scorePickPct
+  scorePickPct,
+  validatePublicText
 } from "./src/index.js";
 
-// 1. Resolve a player's hurried answer with typo tolerance
+// 1. Resolve a player's hurried answer with multi-candidate collision safety
 const resolve = createResolver(
   [
-    { k: "sculk-shrieker", n: "Sculk Shrieker", c: "blocks", r: 62, t: ["block", "modern-blk"] },
+    { k: "bone-block", n: "Bone Block", c: "blocks", r: 54, t: ["block"] },
+    { k: "nether-fossil", n: "Nether Fossil", c: "structures", r: 84, t: ["structure"] },
     { k: "vex-armor-trim", n: "Vex Armor Trim", c: "items", r: 88, t: ["item", "trim"] }
   ],
-  { "vex trim": "vex-armor-trim" }
+  {
+    fossil: ["bone-block", "nether-fossil"],
+    "vex trim": "vex-armor-trim"
+  }
 );
 
-console.log(resolve("sculk shreiker", { allOf: ["block", "modern-blk"] }));
-// => { status: "fuzzy", distance: 2, entity: { k: "sculk-shrieker", ... } }
+console.log(resolve("fossil", { allOf: ["structure"] }));
+// => { status: "exact", entity: { k: "nether-fossil", ... } }
 
-// 2. Score excavation depth
+// 2. Validate leaderboard nicknames without Minecraft false positives
+console.log(validatePublicText("Warden")); // => ""
+console.log(validatePublicText("play.spam.gg")); // => "Error: Links and domain names..."
+
+// 3. Score excavation depth & simulate a WardenAI turn
 console.log(scorePickPct(calcPickPct(88)));
-// => { blocks: 25, tier: "Bedrock Rare" }
-
-// 3. Simulate a WardenAI turn under a 10-second fuse
-const turn = simulateBotTurn({
-  persona: BOT_PERSONAS[1],
-  prompt: { id: "blk-modern", cat: "blocks" },
-  availableEntities: [{ k: "sculk-shrieker", n: "Sculk Shrieker", r: 62 }],
-  fuseMs: 10000,
-  hearts: 1
-});
-console.log(turn);
+console.log(
+  simulateBotTurn({
+    persona: BOT_PERSONAS[1],
+    prompt: { id: "blk-modern", cat: "blocks" },
+    availableEntities: [{ k: "sculk-shrieker", n: "Sculk Shrieker", r: 62 }],
+    fuseMs: 10000,
+    hearts: 1
+  })
+);
 ```
 
 ---
 
 ## Real Telemetry Lesson (`data/catalog-stats.json`)
 
-After launching [Minellion Games](https://minelliongames.com/) and collecting the first **1,622+ real player answer submissions**, live prompt hit-rate telemetry exposed three subtle catalog blind spots that synthetic testing missed:
+After launching [Minellion Games](https://minelliongames.com/) and collecting the first **1,622+ real player answer submissions**, live prompt hit-rate telemetry exposed three subtle catalog blind spots that synthetic testing missed (since expanded to **829 entities** in the live game):
 
 1. **`blk-modern` (1.19–1.21 blocks) had a `0%` hit rate on day 2**: Players naturally typed `Sculk`, `Mud`, `Cherry Planks`, `Decorated Pot`, and `Eyeblossom` — we expanded the pool from `22 → 50` blocks.
 2. **`itm-unstackable` (max stack size 1) sat at `28.3%` (`13/46`)**: Players typed everyday unstackables like `Diamond Helmet`, `Boat`, `Bed`, `Minecart`, `Milk Bucket`, `Potion`, and `Enchanted Book` — we expanded the pool from `53 → 92` items.
 3. **`itm-trim` missed 50% of inputs because players skip `"Armor Trim"`**: We added collision-safe aliases for all 18 Smithing Templates (`sentry`, `silence`, `flow`, `bolt`, `vex trim`, `ward trim`) while deliberately keeping bare `vex` mapped to the hostile mob and `ward` free from disc conflicts.
 
-See [`data/catalog-stats.json`](./data/catalog-stats.json) for the full 538-entity / 100-prompt / 115-alias summary.
+See [`data/catalog-stats.json`](./data/catalog-stats.json) for the baseline dataset summary.
 
 ---
 

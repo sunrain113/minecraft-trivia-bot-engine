@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Minecraft Trivia Bot Engine — Interactive Zero-LLM Sandbox | Minellion Games</title>
+  <meta name="description" content="Interactive browser playground for the MIT-licensed zero-LLM trivia bot persona engine, multi-candidate collision-safe resolver, and nickname guard powering Minellion Games.">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f1419;
+      --panel: #171f27;
+      --border: #2a3642;
+      --text: #eef3f7;
+      --muted: #98a8b8;
+      --accent: #4ade80;
+      --accent-dim: #1c3a29;
+      --warn: #f59e0b;
+      --bad: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      padding: 24px 16px 48px;
+    }
+    main { max-width: 920px; margin: 0 auto; }
+    header {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(1.35rem, 2.8vw, 1.85rem); }
+    p.lead { margin: 0 0 14px; color: var(--muted); }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.92rem;
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: #1d2731;
+    }
+    .btn.primary { background: var(--accent); color: #09140c; border-color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    section.card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+    section.card h2 { margin: 0 0 6px; font-size: 1.12rem; }
+    section.card p.sub { margin: 0 0 14px; color: var(--muted); font-size: 0.9rem; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select, button.action {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #10171d;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    button.action {
+      margin-top: 12px;
+      background: var(--accent);
+      color: #09140c;
+      font-weight: 700;
+      cursor: pointer;
+      border-color: var(--accent);
+    }
+    .output {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #0b1015;
+      border: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      min-height: 78px;
+    }
+    .ok { color: var(--accent); }
+    .warn { color: var(--warn); }
+    .bad { color: var(--bad); }
+    footer {
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Minecraft Trivia Bot Engine (`v1.1.0`) — Live Client-Side Sandbox</h1>
+      <p class="lead">
+        Zero-dependency vanilla ESM toolkit behind <strong><a href="https://minelliongames.com/" style="color:var(--accent)">Minellion Games</a></strong>:
+        5 zero-LLM AI bot personas, a multi-candidate collision-safe answer resolver, and a zero-false-positive public nickname validator.
+      </p>
+      <div class="links">
+        <a class="btn primary" href="https://minelliongames.com/">Play Full 829-Entity Game</a>
+        <a class="btn" href="https://minelliongames.com/creeper-party">Creeper Party AI Ring</a>
+        <a class="btn" href="https://minelliongames.com/rarity-guide">1.21+ Rarity Guide</a>
+        <a class="btn" href="https://minelliongames.com/leaderboard">Global Leaderboards</a>
+        <a class="btn" href="https://github.com/sunrain113/minecraft-trivia-bot-engine">View MIT Source on GitHub</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Collision-Safe Resolver</h2>
+        <p class="sub">Test multi-candidate prompt filtering (e.g., typing <code>fossil</code> on Structure vs. Block, or <code>vex</code> vs. <code>vex trim</code>).</p>
+        <label for="res-prompt">Prompt Constraint</label>
+        <select id="res-prompt">
+          <option value="structure">Name a Minecraft Structure (allOf: ["structure"])</option>
+          <option value="block">Name a Minecraft Block (allOf: ["block"])</option>
+          <option value="mob">Name a Hostile Mob (allOf: ["mob", "hostile"])</option>
+          <option value="trim">Name an Armor Trim (allOf: ["item", "trim"])</option>
+        </select>
+        <label for="res-input">Player Answer (try: fossil, vex, vex trim, sculk shreiker)</label>
+        <input id="res-input" type="text" value="fossil">
+        <button class="action" id="res-run" type="button">Resolve Answer</button>
+        <div class="output" id="res-out"></div>
+      </section>
+
+      <section class="card">
+        <h2>2. Zero-LLM Bot Persona Sim</h2>
+        <p class="sub">Simulate one hot-potato turn for <a href="https://minelliongames.com/creeper-party" style="color:var(--accent)">Creeper Party</a> without API latency.</p>
+        <label for="bot-select">Bot Archetype</label>
+        <select id="bot-select"></select>
+        <label for="bot-fuse">Fuse Remaining (ms)</label>
+        <input id="bot-fuse" type="number" min="4000" max="15000" step="500" value="9500">
+        <button class="action" id="bot-run" type="button">Simulate Bot Turn</button>
+        <div class="output" id="bot-out"></div>
+      </section>
+
+      <section class="card">
+        <h2>3. Zero-False-Positive Nick Guard</h2>
+        <p class="sub">Validates <a href="https://minelliongames.com/leaderboard" style="color:var(--accent)">leaderboard</a> handles while allowing authentic Minecraft names like <code>Warden</code> or <code>Fossil</code>.</p>
+        <label for="nick-input">Nickname (try: Warden, sh1t_miner, play.spam.gg)</label>
+        <input id="nick-input" type="text" value="Warden">
+        <button class="action" id="nick-run" type="button">Validate Nickname</button>
+        <div class="output" id="nick-out"></div>
+      </section>
+    </div>
+
+    <footer>
+      <p>
+        Built as a static browser playground for <a href="https://github.com/sunrain113/minecraft-trivia-bot-engine">sunrain113/minecraft-trivia-bot-engine</a> (MIT License).
+        Full playable game &amp; live global rankings: <a href="https://minelliongames.com/">minelliongames.com</a> · <a href="https://minelliongames.com/unlimited">Unlimited Practice</a>.
+      </p>
+      <p><em>Disclosure: Independent fan-made Minecraft trivia project; not affiliated with Mojang AB, Microsoft Corporation, or minellion.io.</em></p>
+    </footer>
+  </main>
+
+  <script type="module">
+    const SAMPLE_ENTITIES = [
+      { k: "bone-block", n: "Bone Block", c: "blocks", r: 54, t: ["block"] },
+      { k: "nether-fossil", n: "Nether Fossil", c: "structures", r: 84, t: ["structure"] },
+      { k: "vex", n: "Vex", c: "mobs", r: 62, t: ["mob", "hostile"] },
+      { k: "vex-armor-trim", n: "Vex Armor Trim", c: "items", r: 88, t: ["item", "trim"] },
+      { k: "sculk-shrieker", n: "Sculk Shrieker", c: "blocks", r: 62, t: ["block"] },
+      { k: "calibrated-sculk-sensor", n: "Calibrated Sculk Sensor", c: "blocks", r: 91, t: ["block"] },
+      { k: "heavy-core", n: "Heavy Core", c: "items", r: 85, t: ["item"] }
+    ];
+    const ALIASES = {
+      fossil: ["bone-block", "nether-fossil"],
+      fossils: ["bone-block", "nether-fossil"],
+      "vex trim": ["vex-armor-trim"]
+    };
+    const PROMPTS = {
+      structure: { id: "str-all", allOf: ["structure"], cat: "structures" },
+      block: { id: "blk-all", allOf: ["block"], cat: "blocks" },
+      mob: { id: "mob-hostile", allOf: ["mob", "hostile"], cat: "mobs" },
+      trim: { id: "itm-trim", allOf: ["item", "trim"], cat: "items" }
+    };
+    const BOT_PERSONAS = [
+      { name: "RedstoneBot", archetype: "Methodical Engineer", strongCats: ["blocks", "items"], weakCats: ["biomes"], thinkBaseMs: 1450, wpm: 58, rarityBias: 0.62, baseSkill: 0.89, panicResistance: 0.78 },
+      { name: "WardenAI", archetype: "Deep Dark Lore Hunter", strongCats: ["mobs", "structures"], weakCats: ["enchantments"], thinkBaseMs: 1750, wpm: 50, rarityBias: 0.82, baseSkill: 0.91, panicResistance: 0.72 },
+      { name: "BlazeCore", archetype: "Speedrunner", strongCats: ["items", "mobs"], weakCats: ["blocks"], thinkBaseMs: 920, wpm: 72, rarityBias: 0.44, baseSkill: 0.85, panicResistance: 0.65 },
+      { name: "EndermanAI", archetype: "Cryptic Wildcard", strongCats: ["biomes", "enchantments"], weakCats: ["structures"], thinkBaseMs: 1620, wpm: 54, rarityBias: 0.76, baseSkill: 0.87, panicResistance: 0.74 },
+      { name: "GolemBot", archetype: "Steady Tank", strongCats: ["blocks", "structures"], weakCats: ["enchantments"], thinkBaseMs: 1320, wpm: 46, rarityBias: 0.38, baseSkill: 0.88, panicResistance: 0.86 }
+    ];
+
+    function normalizeQuery(raw) {
+      return String(raw || "").toLowerCase().replace(/['"`]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+    }
+    function levenshtein(a, b) {
+      if (a === b) return 0;
+      if (Math.abs(a.length - b.length) > 3) return 99;
+      const dp = Array.from({ length: b.length + 1 }, (_, j) => j);
+      for (let i = 1; i <= a.length; i++) {
+        let prev = dp[0];
+        dp[0] = i;
+        for (let j = 1; j <= b.length; j++) {
+          const tmp = dp[j];
+          dp[j] = a[i - 1] === b[j - 1] ? prev : 1 + Math.min(prev, dp[j], dp[j - 1]);
+          prev = tmp;
+        }
+      }
+      return dp[b.length];
+    }
+    function matchesPrompt(entity, prompt) {
+      const tags = entity.t || [];
+      return (!prompt.allOf || prompt.allOf.every((tag) => tags.includes(tag)));
+    }
+    function resolveSample(raw, promptKey) {
+      const q = normalizeQuery(raw);
+      if (!q) return { status: "empty", entity: null };
+      const vars = [q, q.endsWith("s") && q.length > 3 ? q.slice(0, -1) : null].filter(Boolean);
+      const prompt = PROMPTS[promptKey];
+      let mismatchCandidate = null;
+      for (const qv of vars) {
+        const candidates = [
+          ...SAMPLE_ENTITIES.filter((e) => normalizeQuery(e.n) === qv || e.k === qv),
+          ...(ALIASES[qv] || []).map((k) => SAMPLE_ENTITIES.find((e) => e.k === k)).filter(Boolean)
+        ];
+        for (const cand of candidates) {
+          if (matchesPrompt(cand, prompt)) return { status: "exact", entity: cand };
+          if (!mismatchCandidate) mismatchCandidate = cand;
+        }
+      }
+      const valid = SAMPLE_ENTITIES.filter((e) => matchesPrompt(e, prompt));
+      for (const qv of vars) {
+        const maxDist = qv.length >= 9 ? 2 : 1;
+        let best = null;
+        let bestD = 99;
+        for (const cand of valid) {
+          const d = levenshtein(qv, normalizeQuery(cand.n));
+          if (d <= maxDist && d < bestD) { bestD = d; best = cand; }
+        }
+        if (best) return { status: "fuzzy", distance: bestD, entity: best };
+      }
+      if (mismatchCandidate) return { status: "mismatch", entity: mismatchCandidate };
+      return { status: "unknown", entity: null };
+    }
+
+    function validateNick(raw) {
+      const cleaned = String(raw || "").replace(/[\u0000-\u001F\u007F\u200B-\u200F\uFEFF]/g, "").trim().replace(/\s+/g, " ");
+      if (cleaned.length < 2) return "Error: Enter at least 2 characters for your nickname.";
+      if (cleaned.length > 24) return "Error: Keep your nickname under 24 characters.";
+      if (/(https?:\/\/|www\.|discord\.gg|t\.me\/|\S+@\S+\.\S+|\b[a-z0-9-]{2,}\.(com|net|org|io|gg|xyz|co|me|tv|ru|cn|uk|de|fr|nl|info|biz|top|vip|shop|site|online|app|dev|link|click)\b)/i.test(cleaned)) {
+        return "Error: Links and domain names are not allowed in your nickname.";
+      }
+      if (/(?:^|[^a-z0-9])(f\*+c*k|sh[*_!]+t|b[*_!]+tch|c[*_]+nt|d[*_!]+ck|a[*$]{2,})(?:$|[^a-z0-9])/i.test(cleaned)) {
+        return "Error: Choose a clean, family-friendly nickname.";
+      }
+      const folded = cleaned.toLowerCase().replace(/0/g, "o").replace(/[1!|]/g, "i").replace(/3/g, "e").replace(/[4@]/g, "a").replace(/[5$]/g, "s").replace(/7/g, "t");
+      if (/\b(ass|asshole|bastard|cock|crap|cum|cunt|cunts|dick|fag|fck|fcuk|kys|pedo|pedophile|penis|pussy|rape|raped|rapist|sex|sht|tit|tits|twat|vagina|wank|xxx)\b/.test(folded.replace(/[^a-z0-9]+/g, " ").trim()) || folded.split(/\s+/).some((w) => /(fuck|fuk|shit|bitch|nigg|faggot|retard|whore|slut|porn|nazi|hitler|molest)/.test(w.replace(/[^a-z0-9]+/g, "")))) {
+        return "Error: Choose a clean, family-friendly nickname.";
+      }
+      return "";
+    }
+
+    const resOut = document.getElementById("res-out");
+    function runResolve() {
+      const r = resolveSample(document.getElementById("res-input").value, document.getElementById("res-prompt").value);
+      resOut.className = "output " + (r.status === "exact" || r.status === "fuzzy" ? "ok" : r.status === "mismatch" ? "warn" : "bad");
+      resOut.textContent = JSON.stringify(r, null, 2);
+    }
+    document.getElementById("res-run").addEventListener("click", runResolve);
+    runResolve();
+
+    const botSelect = document.getElementById("bot-select");
+    BOT_PERSONAS.forEach((p, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = `${p.name} — ${p.archetype} (${p.wpm} WPM)`;
+      botSelect.appendChild(opt);
+    });
+    const botOut = document.getElementById("bot-out");
+    function runBot() {
+      const persona = BOT_PERSONAS[Number(botSelect.value) || 0];
+      const fuseMs = Math.max(4000, Math.min(15000, Number(document.getElementById("bot-fuse").value) || 9500));
+      const panic = Math.max(0, Math.min(1, (14000 - fuseMs) / 9000));
+      const pool = [...SAMPLE_ENTITIES].sort((a, b) => a.r - b.r);
+      const chosen = pool[Math.min(pool.length - 1, Math.floor(Math.min(0.96, persona.rarityBias + (Math.random() - 0.5) * 0.25) * pool.length))];
+      const speedBoost = 1 - panic * 0.32;
+      const thinkMs = Math.round(persona.thinkBaseMs * speedBoost * (0.8 + Math.random() * 0.4));
+      const typeMs = Math.round((chosen.n.length / ((persona.wpm * 5) / 60)) * 1000 * speedBoost);
+      const passed = (Math.random() < persona.baseSkill || Math.random() < 0.35) && (thinkMs + typeMs < fuseMs - 250);
+      botOut.className = "output " + (passed ? "ok" : "bad");
+      botOut.textContent = JSON.stringify({
+        persona: persona.name,
+        outcome: passed ? "pass" : "boom",
+        answer: passed ? chosen.n : null,
+        rarityScore: passed ? chosen.r : null,
+        totalMs: passed ? thinkMs + typeMs : fuseMs,
+        previews: passed ? [chosen.n.slice(0, Math.max(3, Math.floor(chosen.n.length * 0.42))) + "...", chosen.n] : []
+      }, null, 2);
+    }
+    document.getElementById("bot-run").addEventListener("click", runBot);
+    runBot();
+
+    const nickOut = document.getElementById("nick-out");
+    function runNick() {
+      const val = document.getElementById("nick-input").value;
+      const err = validateNick(val);
+      nickOut.className = "output " + (err ? "bad" : "ok");
+      nickOut.textContent = err ? err : `OK — "${val.trim()}" passes zero-false-positive moderation.`;
+    }
+    document.getElementById("nick-run").addEventListener("click", runNick);
+    runNick();
+  </script>
+</body>
+</html>

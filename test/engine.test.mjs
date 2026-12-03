@@ -6,9 +6,12 @@ import {
   calcPickPct,
   createResolver,
   evaluateRun,
+  isCleanNickname,
   mulberry32,
+  sanitizePublicInput,
   scorePickPct,
-  simulateBotTurn
+  simulateBotTurn,
+  validatePublicText
 } from "../src/index.js";
 
 test("strata scoring rewards rarer picks with deeper excavation toward Y-64 Bedrock", () => {
@@ -49,6 +52,39 @@ test("two-pass resolver handles collision-safe armor trim aliases and typo recov
   assert.equal(resolve("sculk shreiker", modernBlockPrompt).entity.k, "sculk-shrieker");
 });
 
+test("multi-candidate collision guard holds prompt mismatch until matching entity resolves", () => {
+  const entities = [
+    { k: "bone-block", n: "Bone Block", c: "blocks", r: 54, t: ["block"] },
+    { k: "nether-fossil", n: "Nether Fossil", c: "structures", r: 84, t: ["structure"] },
+    { k: "warped-nylium", n: "Warped Nylium", c: "blocks", r: 66, t: ["block", "nether"] }
+  ];
+  const aliases = {
+    fossil: ["bone-block", "nether-fossil"],
+    fossils: ["bone-block", "nether-fossil"],
+    nylium: ["warped-nylium"]
+  };
+
+  const resolve = createResolver(entities, aliases);
+  const structurePrompt = { id: "str-overworld", allOf: ["structure"] };
+  const blockPrompt = { id: "blk-all", allOf: ["block"] };
+  const mobPrompt = { id: "mob-all", allOf: ["mob"] };
+
+  // When asked for a Structure, "fossil" skips Bone Block mismatch and resolves Nether Fossil.
+  const hitStructure = resolve("fossil", structurePrompt);
+  assert.equal(hitStructure.status, "exact");
+  assert.equal(hitStructure.entity.k, "nether-fossil");
+
+  // Plural "fossils" still resolves Bone Block for a Block prompt.
+  const hitBlock = resolve("fossils", blockPrompt);
+  assert.equal(hitBlock.status, "exact");
+  assert.equal(hitBlock.entity.k, "bone-block");
+
+  // Unrelated prompt still surfaces mismatch cleanly.
+  const missMob = resolve("nylium", mobPrompt);
+  assert.equal(missMob.status, "mismatch");
+  assert.equal(missMob.entity.k, "warped-nylium");
+});
+
 test("zero-LLM party bot personas produce valid turns and 2-stage typing previews", () => {
   const rng = mulberry32(42);
   const pool = [
@@ -71,4 +107,39 @@ test("zero-LLM party bot personas produce valid turns and 2-stage typing preview
 
   const previews = buildTypingPreviews("Soul Campfire");
   assert.deepEqual(previews, ["Soul ...", "Soul Campf...", "Soul Campfire"]);
+});
+
+test("public nickname validator blocks URLs, leetspeak slurs, and spoofs without Minecraft false positives", () => {
+  const safeMinecraftHandles = [
+    "Warden",
+    "Wither",
+    "Nether",
+    "Fossil",
+    "Blaze",
+    "Creeper",
+    "Shulker",
+    "Enderman",
+    "RedstoneBot",
+    "Nylium",
+    "ClassyMiner",
+    "Compass",
+    "GrassBlock",
+    "ScunthorpeFan"
+  ];
+
+  for (const handle of safeMinecraftHandles) {
+    assert.equal(validatePublicText(handle), "", `False positive on safe handle: ${handle}`);
+    assert.equal(isCleanNickname(handle), true);
+  }
+
+  // Zero-width characters are stripped cleanly
+  assert.equal(sanitizePublicInput("War\u200Bden"), "Warden");
+
+  // Links, handles, masked profanity, and leetspeak are rejected
+  assert.notEqual(validatePublicText("play.spam.gg"), "");
+  assert.notEqual(validatePublicText("https://bad.example"), "");
+  assert.notEqual(validatePublicText("f*ck_u"), "");
+  assert.notEqual(validatePublicText("sh1t_miner"), "");
+  assert.notEqual(validatePublicText("a"), "");
+  assert.notEqual(validatePublicText("X".repeat(25)), "");
 });

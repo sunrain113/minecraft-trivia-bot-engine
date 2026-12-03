@@ -1,5 +1,5 @@
 /**
- * Two-Pass Alias + Typo Answer Resolver for Minecraft 1.21+ Trivia
+ * Two-Pass Multi-Candidate Collision-Safe Answer Resolver for Minecraft 1.21+ Trivia
  * Powering Minellion Games (https://minelliongames.com/)
  */
 
@@ -38,6 +38,9 @@ export function queryVariants(raw) {
   if (stripped && stripped !== base) out.push(stripped);
   const extra = [];
   for (const v of out) {
+    if (v === "endermen") extra.push("enderman");
+    if (v === "wolves") extra.push("wolf");
+    if (v.length > 4 && v.endsWith("ies")) extra.push(v.slice(0, -3) + "y");
     if (v.length > 4 && v.endsWith("es")) extra.push(v.slice(0, -2));
     if (v.length > 3 && v.endsWith("s")) extra.push(v.slice(0, -1));
   }
@@ -51,6 +54,22 @@ export function matchesPrompt(entity, prompt) {
   return true;
 }
 
+function pushBucket(map, key, entity) {
+  if (!key) return;
+  let arr = map.get(key);
+  if (!arr) {
+    arr = [];
+    map.set(key, arr);
+  }
+  if (!arr.includes(entity)) arr.push(entity);
+}
+
+/**
+ * Build a multi-candidate resolver.
+ * When multiple entities share a shorthand alias or normalized name across categories
+ * (for example, "fossil" referring to both a Structure and a Block), holding a non-matching
+ * candidate as `mismatchCandidate` instead of aborting allows valid prompt candidates to win.
+ */
 export function createResolver(entities, aliases = {}) {
   const byKey = new Map();
   const byNorm = new Map();
@@ -58,25 +77,34 @@ export function createResolver(entities, aliases = {}) {
     const _n = normalizeQuery(e.n);
     const copy = { ...e, _n };
     byKey.set(e.k, copy);
-    byNorm.set(_n, copy);
-    byNorm.set(normalizeQuery(e.k), copy);
+    pushBucket(byNorm, _n, copy);
+    pushBucket(byNorm, normalizeQuery(e.k), copy);
     return copy;
   });
 
   const normAliases = new Map();
-  for (const [aliasKey, targetKey] of Object.entries(aliases)) {
-    const target = byKey.get(targetKey);
-    if (target) normAliases.set(normalizeQuery(aliasKey), target);
+  for (const [aliasKey, targets] of Object.entries(aliases)) {
+    const normAlias = normalizeQuery(aliasKey);
+    const keyList = Array.isArray(targets) ? targets : [targets];
+    for (const targetKey of keyList) {
+      const target = byKey.get(targetKey);
+      if (target) pushBucket(normAliases, normAlias, target);
+    }
   }
 
-  return function resolveAnswer(raw, prompt) {
+  return function resolveAnswer(raw, prompt = {}) {
     const vars = queryVariants(raw);
     if (!vars.length) return { status: "empty", entity: null };
 
     let mismatchCandidate = null;
     for (const qv of vars) {
-      const cand = normAliases.get(qv) || byNorm.get(qv) || byKey.get(qv);
-      if (cand) {
+      const keyHit = byKey.get(qv);
+      const candidates = [
+        ...(byNorm.get(qv) || []),
+        ...(normAliases.get(qv) || []),
+        ...(keyHit ? [keyHit] : [])
+      ];
+      for (const cand of candidates) {
         if (matchesPrompt(cand, prompt)) return { status: "exact", entity: cand };
         if (!mismatchCandidate) mismatchCandidate = cand;
       }
