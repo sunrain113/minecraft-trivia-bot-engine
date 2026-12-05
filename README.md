@@ -13,6 +13,7 @@ This repository open-sources four lightweight client-side systems designed for i
 > - Play the full **829-entity** 1.21+ game free (no sign-up, desktop & mobile): **[minelliongames.com](https://minelliongames.com/)**
 > - Try the static browser sandbox (`docs/index.html`): **[sunrain113.github.io/minecraft-trivia-bot-engine](https://sunrain113.github.io/minecraft-trivia-bot-engine/)**
 > - Battle the 5 AI bots: **[Creeper Party](https://minelliongames.com/creeper-party)** · Browse entities: **[Rarity Guide](https://minelliongames.com/rarity-guide)**
+> - Zero-iframe Chromebook & quiet-classroom entry: **[Minellion Unblocked](https://minelliongames.com/unblocked)**
 >
 > *(Independent fan-made browser project — not affiliated with Mojang, Microsoft, or minellion.io.)*
 
