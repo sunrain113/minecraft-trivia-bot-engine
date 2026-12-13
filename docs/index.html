@@ -108,32 +108,39 @@
 <body>
   <main>
     <header>
-      <h1>Minecraft Trivia Bot Engine (`v1.1.0`) — Live Client-Side Sandbox</h1>
+      <h1>Minecraft Trivia Bot Engine (<code>v1.2.0</code>) — Live Client-Side Sandbox</h1>
       <p class="lead">
-        Zero-dependency vanilla ESM toolkit behind <strong><a href="https://minelliongames.com/" style="color:var(--accent)">Minellion Games</a></strong>:
+        Zero-dependency vanilla ESM toolkit behind <strong><a href="https://minelliongames.com/" rel="noopener" style="color:var(--accent)">Minellion Games</a></strong> (848-entity Java 26.4 / Bedrock 26.70 Deep Freeze catalog across 114 prompts):
         5 zero-LLM AI bot personas, a multi-candidate collision-safe answer resolver, and a zero-false-positive public nickname validator.
       </p>
       <div class="links">
-        <a class="btn primary" href="https://minelliongames.com/">Play Full 829-Entity Game</a>
-        <a class="btn" href="https://minelliongames.com/creeper-party">Creeper Party AI Ring</a>
-        <a class="btn" href="https://minelliongames.com/rarity-guide">1.21+ Rarity Guide</a>
-        <a class="btn" href="https://minelliongames.com/leaderboard">Global Leaderboards</a>
-        <a class="btn" href="https://github.com/sunrain113/minecraft-trivia-bot-engine">View MIT Source on GitHub</a>
+        <a class="btn primary" href="https://minelliongames.com/" rel="noopener">Play Full 848-Entity Game</a>
+        <a class="btn" href="https://minelliongames.com/creeper-party" rel="noopener">Creeper Party AI Ring</a>
+        <a class="btn" href="https://minelliongames.com/unlimited" rel="noopener">Minellion Unlimited</a>
+        <a class="btn" href="https://minelliongames.com/minecraft-krillion" rel="noopener">Minecraft Krillion</a>
+        <a class="btn" href="https://minelliongames.com/rarity-guide" rel="noopener">1.21+ Rarity Guide</a>
+        <a class="btn" href="https://minelliongames.com/minellion-answers" rel="noopener">Today's Answers</a>
+        <a class="btn" href="https://minelliongames.com/leaderboard" rel="noopener">Global Leaderboards</a>
+        <a class="btn" href="https://minelliongames.com/unblocked" rel="noopener">Minellion Unblocked</a>
+        <a class="btn" href="https://minelliongames.com/how-to-play-minellion" rel="noopener">How to Play</a>
+        <a class="btn" href="https://minelliongames.com/games-like-minellion" rel="noopener">Games Like Minellion</a>
+        <a class="btn" href="https://github.com/sunrain113/minecraft-trivia-bot-engine" rel="noopener">View MIT Source on GitHub</a>
       </div>
     </header>
 
     <div class="grid">
       <section class="card">
         <h2>1. Collision-Safe Resolver</h2>
-        <p class="sub">Test multi-candidate prompt filtering (e.g., typing <code>fossil</code> on Structure vs. Block, or <code>vex</code> vs. <code>vex trim</code>).</p>
+        <p class="sub">Test multi-candidate &amp; Deep Freeze prompt filtering (e.g., <code>fossil</code> on Structure vs. Block, <code>vex</code> vs. <code>vex trim</code>, or <code>soulshale</code> / <code>flurry</code> / <code>frozen zombie</code>).</p>
         <label for="res-prompt">Prompt Constraint</label>
         <select id="res-prompt">
           <option value="structure">Name a Minecraft Structure (allOf: ["structure"])</option>
           <option value="block">Name a Minecraft Block (allOf: ["block"])</option>
           <option value="mob">Name a Hostile Mob (allOf: ["mob", "hostile"])</option>
           <option value="trim">Name an Armor Trim (allOf: ["item", "trim"])</option>
+          <option value="disc">Name a Music Disc (allOf: ["item", "disc"])</option>
         </select>
-        <label for="res-input">Player Answer (try: fossil, vex, vex trim, sculk shreiker)</label>
+        <label for="res-input">Player Answer (try: fossil, soulshale, flurry, frozen zombie, vex trim)</label>
         <input id="res-input" type="text" value="fossil">
         <button class="action" id="res-run" type="button">Resolve Answer</button>
         <div class="output" id="res-out"></div>
@@ -162,8 +169,8 @@
 
     <footer>
       <p>
-        Built as a static browser playground for <a href="https://github.com/sunrain113/minecraft-trivia-bot-engine">sunrain113/minecraft-trivia-bot-engine</a> (MIT License).
-        Full playable game &amp; live global rankings: <a href="https://minelliongames.com/">minelliongames.com</a> · <a href="https://minelliongames.com/unlimited">Unlimited Practice</a> · <a href="https://minelliongames.com/unblocked">Minellion Unblocked (Chromebook / Zero-Iframe)</a>.
+        Built as a static browser playground for <a href="https://github.com/sunrain113/minecraft-trivia-bot-engine" rel="noopener">sunrain113/minecraft-trivia-bot-engine</a> (MIT License).
+        Full playable game &amp; guides: <a href="https://minelliongames.com/" rel="noopener">minelliongames.com</a> · <a href="https://minelliongames.com/unlimited" rel="noopener">Unlimited Practice</a> · <a href="https://minelliongames.com/minecraft-krillion" rel="noopener">Minecraft Krillion</a> · <a href="https://minelliongames.com/minellion-answers" rel="noopener">Daily Answers</a> · <a href="https://minelliongames.com/how-to-play-minellion" rel="noopener">How to Play</a> · <a href="https://minelliongames.com/games-like-minellion" rel="noopener">Games Like Minellion</a> · <a href="https://minelliongames.com/unblocked" rel="noopener">Minellion Unblocked</a>.
       </p>
       <p><em>Disclosure: Independent fan-made Minecraft trivia project; not affiliated with Mojang AB, Microsoft Corporation, or minellion.io.</em></p>
     </footer>
@@ -177,18 +184,27 @@
       { k: "vex-armor-trim", n: "Vex Armor Trim", c: "items", r: 88, t: ["item", "trim"] },
       { k: "sculk-shrieker", n: "Sculk Shrieker", c: "blocks", r: 62, t: ["block"] },
       { k: "calibrated-sculk-sensor", n: "Calibrated Sculk Sensor", c: "blocks", r: 91, t: ["block"] },
-      { k: "heavy-core", n: "Heavy Core", c: "items", r: 85, t: ["item"] }
+      { k: "heavy-core", n: "Heavy Core", c: "items", r: 85, t: ["item"] },
+      { k: "chiseled-soulshale", n: "Chiseled Soulshale", c: "blocks", r: 96, t: ["block", "rare-block", "modern-blk"] },
+      { k: "brittle-ice", n: "Brittle Ice", c: "blocks", r: 91, t: ["block", "silk-touch-blk", "modern-blk"] },
+      { k: "music-disc-flurry", n: "Music Disc Flurry", c: "items", r: 93, t: ["item", "disc", "modern-item"] },
+      { k: "frostbite", n: "Frostbite", c: "mobs", r: 91, t: ["mob", "hostile", "cold-mob", "modern-mob"] }
     ];
     const ALIASES = {
       fossil: ["bone-block", "nether-fossil"],
       fossils: ["bone-block", "nether-fossil"],
-      "vex trim": ["vex-armor-trim"]
+      "vex trim": ["vex-armor-trim"],
+      soulshale: ["chiseled-soulshale"],
+      flurry: ["music-disc-flurry"],
+      "frostbite zombie": ["frostbite"],
+      "frozen zombie": ["frostbite"]
     };
     const PROMPTS = {
       structure: { id: "str-all", allOf: ["structure"], cat: "structures" },
       block: { id: "blk-all", allOf: ["block"], cat: "blocks" },
       mob: { id: "mob-hostile", allOf: ["mob", "hostile"], cat: "mobs" },
-      trim: { id: "itm-trim", allOf: ["item", "trim"], cat: "items" }
+      trim: { id: "itm-trim", allOf: ["item", "trim"], cat: "items" },
+      disc: { id: "itm-disc", allOf: ["item", "disc"], cat: "items" }
     };
     const BOT_PERSONAS = [
       { name: "RedstoneBot", archetype: "Methodical Engineer", strongCats: ["blocks", "items"], weakCats: ["biomes"], thinkBaseMs: 1450, wpm: 58, rarityBias: 0.62, baseSkill: 0.89, panicResistance: 0.78 },

@@ -143,3 +143,31 @@ test("public nickname validator blocks URLs, leetspeak slurs, and spoofs without
   assert.notEqual(validatePublicText("a"), "");
   assert.notEqual(validatePublicText("X".repeat(25)), "");
 });
+
+test("deep freeze entities and shorthand aliases resolve cleanly across blocks, mobs, and items", () => {
+  const entities = [
+    { k: "chiseled-soulshale", n: "Chiseled Soulshale", c: "blocks", r: 96, t: ["block", "rare-block", "modern-blk"] },
+    { k: "music-disc-flurry", n: "Music Disc Flurry", c: "items", r: 93, t: ["item", "disc", "modern-item"] },
+    { k: "frostbite", n: "Frostbite", c: "mobs", r: 91, t: ["mob", "hostile", "cold-mob", "modern-mob"] },
+    { k: "brittle-ice", n: "Brittle Ice", c: "blocks", r: 91, t: ["block", "silk-touch-blk", "modern-blk"] }
+  ];
+  const aliases = {
+    soulshale: "chiseled-soulshale",
+    flurry: "music-disc-flurry",
+    "frostbite zombie": "frostbite",
+    "frozen zombie": "frostbite"
+  };
+
+  const resolve = createResolver(entities, aliases);
+  const blockPrompt = { id: "blk-modern", allOf: ["block", "modern-blk"] };
+  const mobPrompt = { id: "mob-cold", allOf: ["mob", "cold-mob"] };
+  const itemPrompt = { id: "itm-disc", allOf: ["item", "disc"] };
+
+  assert.equal(resolve("chiseled soulshale", blockPrompt).entity.k, "chiseled-soulshale");
+  assert.equal(resolve("soulshale", blockPrompt).entity.k, "chiseled-soulshale");
+  assert.equal(resolve("flurry", itemPrompt).entity.k, "music-disc-flurry");
+  assert.equal(resolve("frostbite", mobPrompt).entity.k, "frostbite");
+  assert.equal(resolve("frozen zombie", mobPrompt).entity.k, "frostbite");
+  assert.equal(resolve("brittle ice", blockPrompt).entity.k, "brittle-ice");
+  assert.equal(resolve("flurry", blockPrompt).status, "mismatch");
+});

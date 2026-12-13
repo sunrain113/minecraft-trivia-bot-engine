@@ -1,6 +1,6 @@
-# minecraft-trivia-bot-engine (`v1.1.0`)
+# minecraft-trivia-bot-engine (`v1.2.0`)
 
-Zero-dependency vanilla ESM toolkit behind **[Minellion Games](https://minelliongames.com/)** — an independent, free, zero-login browser Minecraft 1.21+ reverse-trivia game spanning **829 curated entities**.
+Zero-dependency vanilla ESM toolkit behind **[Minellion Games](https://minelliongames.com/)** — an independent, free, zero-login browser Minecraft Java 26.4 / Bedrock 26.70 reverse-trivia game spanning **848 curated entities**, **114 prompts**, and **309 aliases**.
 
 This repository open-sources four lightweight client-side systems designed for instant-load browser games (zero runtime UI frameworks, zero WebSocket servers, zero LLM API latency):
 
@@ -9,17 +9,24 @@ This repository open-sources four lightweight client-side systems designed for i
 3. **Zero-False-Positive Leaderboard Nickname Guard (`src/nickValidator.js`)** — Added in `v1.1.0` to protect **[Live Global Leaderboards](https://minelliongames.com/leaderboard)** against URL spam, zero-width character spoofing, and leetspeak profanity while staying 100% false-positive-free for real Minecraft handles (`Warden`, `Wither`, `Nether`, `Fossil`, `Blaze`, `Creeper`, `Shulker`, `Enderman`).
 4. **Minecraft Strata Rarity Scorer (`src/strataScorer.js`)** — Maps entity pick percentages to excavation depth (`Y+64` Surface down to `Y-64` Bedrock) and 5 Pickaxe ranks, used across the Daily Dig and **[Unlimited Practice](https://minelliongames.com/unlimited)**.
 
-> **Live Game & Interactive Demo:**
-> - Play the full **829-entity** 1.21+ game free (no sign-up, desktop & mobile): **[minelliongames.com](https://minelliongames.com/)**
+> **Live Game, Interactive Sandbox & Companion Builds:**
+> - Play the full **848-entity** game free (no sign-up, desktop & mobile): **[minelliongames.com](https://minelliongames.com/)**
 > - Try the static browser sandbox (`docs/index.html`): **[sunrain113.github.io/minecraft-trivia-bot-engine](https://sunrain113.github.io/minecraft-trivia-bot-engine/)**
-> - Battle the 5 AI bots: **[Creeper Party](https://minelliongames.com/creeper-party)** · Browse entities: **[Rarity Guide](https://minelliongames.com/rarity-guide)**
+> - Battle the 5 AI bots: **[Creeper Party](https://minelliongames.com/creeper-party)** · Endless drills: **[Minellion Unlimited](https://minelliongames.com/unlimited)**
+> - Strategy & comparison guides: **[Minecraft Krillion](https://minelliongames.com/minecraft-krillion)** · **[Rarity Guide](https://minelliongames.com/rarity-guide)** · **[Today's Answers](https://minelliongames.com/minellion-answers)** · **[How to Play](https://minelliongames.com/how-to-play-minellion)** · **[Games Like Minellion](https://minelliongames.com/games-like-minellion)**
 > - Zero-iframe Chromebook & quiet-classroom entry: **[Minellion Unblocked](https://minelliongames.com/unblocked)**
+> - Standalone portals & devlogs: **[itch.io](https://sunrain113.itch.io/minellion-games)** · **[Game Jolt](https://gamejolt.com/games/minellion-games/1125209)** · **[iDev.Games](https://idev.games/game/minellion-games)**
 >
-> *(Independent fan-made browser project — not affiliated with Mojang, Microsoft, or minellion.io.)*
+> *(Independent fan-made browser project — not affiliated with Mojang AB, Microsoft, or minellion.io.)*
 
 ---
 
-## What's New in `v1.1.0`
+## What's New in `v1.2.0`
+
+- **Deep Freeze 848-Entity & 309-Alias Lexicon (`data/catalog-stats.json`, `test/engine.test.mjs`):** Synced catalog totals to **848 entities** (`109` mobs, `323` blocks, `282` items, `134` world entries across **114 prompts** and **309 aliases**) and added Deep Freeze unit tests covering `Chiseled Soulshale`, `Music Disc Flurry`, `Frostbite`, and `Brittle Ice`.
+- **Expanded Static Sandbox (`docs/index.html`):** Added Deep Freeze test entities/aliases and expanded direct documentation links covering all core play modes and guides.
+
+## Highlights from `v1.1.0`
 
 - **Multi-candidate resolver bucket fix (`src/answerResolver.js`):** When scaling from 538 to **829 entities**, multiple valid entries began sharing shorthand aliases or plural forms across categories. `createResolver` now stores candidate arrays per normalized form/alias and defers returning `status: "mismatch"` until every exact/alias candidate has been checked against `matchesPrompt(cand, prompt)`.
 - **Family-friendly public nickname validator (`src/nickValidator.js`):** Strips zero-width/control characters, blocks URLs/handles and obfuscated profanity, and includes unit tests verifying zero false positives across Minecraft mob/biome/block names.
@@ -117,7 +124,7 @@ console.log(
 
 ## Real Telemetry Lesson (`data/catalog-stats.json`)
 
-After launching [Minellion Games](https://minelliongames.com/) and collecting the first **1,622+ real player answer submissions**, live prompt hit-rate telemetry exposed three subtle catalog blind spots that synthetic testing missed (since expanded to **829 entities** in the live game):
+After launching [Minellion Games](https://minelliongames.com/) and collecting the first **1,622+ real player answer submissions**, live prompt hit-rate telemetry exposed three subtle catalog blind spots that synthetic testing missed (since expanded to **848 entities** across **114 prompts** and **309 aliases** in the live game):
 
 1. **`blk-modern` (1.19–1.21 blocks) had a `0%` hit rate on day 2**: Players naturally typed `Sculk`, `Mud`, `Cherry Planks`, `Decorated Pot`, and `Eyeblossom` — we expanded the pool from `22 → 50` blocks.
 2. **`itm-unstackable` (max stack size 1) sat at `28.3%` (`13/46`)**: Players typed everyday unstackables like `Diamond Helmet`, `Boat`, `Bed`, `Minecart`, `Milk Bucket`, `Potion`, and `Enchanted Book` — we expanded the pool from `53 → 92` items.

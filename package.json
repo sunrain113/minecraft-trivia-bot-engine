@@ -1,6 +1,6 @@
 {
   "name": "minecraft-trivia-bot-engine",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "description": "Zero-LLM multiplayer trivia bot persona engine (5 Minecraft AI archetypes, fuse-panic timing, 2-stage typing previews), multi-candidate collision-safe resolver, and zero-false-positive nickname guard in vanilla ESM.",
   "homepage": "https://minelliongames.com/",
