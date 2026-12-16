@@ -1,0 +1,12 @@
+{
+  "name": "@sunrain113/minecraft-trivia-bot-engine",
+  "version": "1.2.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.js",
+    "./party-bots": "./src/partyBots.js",
+    "./strata-scorer": "./src/strataScorer.js",
+    "./answer-resolver": "./src/answerResolver.js",
+    "./nick-validator": "./src/nickValidator.js"
+  }
+}

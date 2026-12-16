@@ -1,8 +1,15 @@
+/* @ts-self-types="./answerResolver.d.ts" */
 /**
  * Two-Pass Multi-Candidate Collision-Safe Answer Resolver for Minecraft 1.21+ Trivia
  * Powering Minellion Games (https://minelliongames.com/)
  */
 
+/**
+ * Normalize a raw player query into lowercase alphanumeric tokens.
+ *
+ * @param {string} raw - Raw answer string.
+ * @returns {string}
+ */
 export function normalizeQuery(raw) {
   return String(raw || "")
     .toLowerCase()
@@ -11,6 +18,13 @@ export function normalizeQuery(raw) {
     .trim();
 }
 
+/**
+ * Compute bounded Levenshtein edit distance between two strings.
+ *
+ * @param {string} a - First string.
+ * @param {string} b - Second string.
+ * @returns {number}
+ */
 export function levenshtein(a, b) {
   if (a === b) return 0;
   if (Math.abs(a.length - b.length) > 3) return 99;
@@ -30,6 +44,12 @@ export function levenshtein(a, b) {
   return dp[n];
 }
 
+/**
+ * Generate normalized plural/singular/article query variants for an answer string.
+ *
+ * @param {string} raw - Raw player answer.
+ * @returns {string[]}
+ */
 export function queryVariants(raw) {
   const base = normalizeQuery(raw);
   if (!base) return [];
@@ -47,6 +67,13 @@ export function queryVariants(raw) {
   return [...new Set(out.concat(extra))];
 }
 
+/**
+ * Check whether an entity's tags satisfy a prompt's allOf/anyOf constraints.
+ *
+ * @param {{t?: string[]}} entity - Candidate entity.
+ * @param {{allOf?: string[], anyOf?: string[]}} prompt - Prompt tag rules.
+ * @returns {boolean}
+ */
 export function matchesPrompt(entity, prompt) {
   const tags = entity.t || [];
   if (prompt.allOf && !prompt.allOf.every((tag) => tags.includes(tag))) return false;
@@ -69,6 +96,10 @@ function pushBucket(map, key, entity) {
  * When multiple entities share a shorthand alias or normalized name across categories
  * (for example, "fossil" referring to both a Structure and a Block), holding a non-matching
  * candidate as `mismatchCandidate` instead of aborting allows valid prompt candidates to win.
+ *
+ * @param {Array<{k: string, n: string, r?: number, t?: string[]}>} entities - Entity catalog.
+ * @param {Record<string, string | string[]>} [aliases={}] - Optional shorthand alias map.
+ * @returns {(raw: string, prompt?: object) => {status: string, distance?: number, entity: object | null}}
  */
 export function createResolver(entities, aliases = {}) {
   const byKey = new Map();

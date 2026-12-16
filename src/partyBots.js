@@ -1,3 +1,4 @@
+/* @ts-self-types="./partyBots.d.ts" */
 /**
  * Zero-LLM Multiplayer Trivia Bot Persona Engine
  * Powering Creeper Party AI Ring on https://minelliongames.com/creeper-party
@@ -10,6 +11,7 @@
  * - 2-stage live typing preview generator ("typing: Soul..." -> "Soul Campfire")
  */
 
+/** @type {Array<object>} */
 export const BOT_PERSONAS = [
   {
     name: "RedstoneBot",
@@ -104,6 +106,9 @@ function pickRandom(list, rng) {
 
 /**
  * Generate a 2-stage live typing preview string from the chosen answer.
+ *
+ * @param {string} answerName - Final chosen entity display name.
+ * @returns {string[]}
  */
 export function buildTypingPreviews(answerName) {
   const clean = String(answerName || "").trim();
@@ -115,6 +120,9 @@ export function buildTypingPreviews(answerName) {
 
 /**
  * Decide a single bot turn given the prompt, remaining valid entities, fuse length, and bot state.
+ *
+ * @param {object} options - Bot turn input parameters.
+ * @returns {{outcome: string, reason?: string, recovered?: boolean, clutchMode?: boolean, entity: object | null, thinkMs: number, totalMs: number, previews: string[], quip: string}}
  */
 export function simulateBotTurn({
   persona,

@@ -1,8 +1,15 @@
+/* @ts-self-types="./strataScorer.d.ts" */
 /**
  * Deterministic PRNG + Minecraft Strata Rarity Scorer
  * Used in Minellion Games (https://minelliongames.com/)
  */
 
+/**
+ * Create a deterministic Mulberry32 PRNG function from a 32-bit integer seed.
+ *
+ * @param {number} seed - Integer seed.
+ * @returns {() => number} Uniform [0, 1) generator.
+ */
 export function mulberry32(seed) {
   let a = seed >>> 0;
   return function next() {
@@ -14,6 +21,12 @@ export function mulberry32(seed) {
   };
 }
 
+/**
+ * Compute an unsigned 32-bit FNV-1a hash of a string.
+ *
+ * @param {string} str - Input string.
+ * @returns {number} Unsigned 32-bit hash integer.
+ */
 export function hashString(str) {
   let h = 2166136261 >>> 0;
   for (let i = 0; i < str.length; i++) {
@@ -26,6 +39,9 @@ export function hashString(str) {
 /**
  * Convert an entity's baseline rarity rating (1..100) into an estimated pick %.
  * Lower pick % = deeper, rarer answer.
+ *
+ * @param {number} rarity - Entity rarity score between 1 and 100.
+ * @returns {number} Estimated pick percentage.
  */
 export function calcPickPct(rarity) {
   const r = Math.max(1, Math.min(100, Number(rarity) || 50));
@@ -38,6 +54,9 @@ export function calcPickPct(rarity) {
 
 /**
  * Map pick percentage to excavation depth in blocks (0..30) and strata tier.
+ *
+ * @param {number} pickPct - Pick percentage.
+ * @returns {{blocks: number, tier: string}}
  */
 export function scorePickPct(pickPct) {
   const p = Math.max(0.1, Number(pickPct) || 50);
@@ -51,6 +70,9 @@ export function scorePickPct(pickPct) {
 /**
  * Convert cumulative excavation blocks (0..210) into Minecraft Y-level (Y+64 -> Y-64)
  * and Pickaxe Rank.
+ *
+ * @param {number} totalBlocks - Cumulative excavation blocks across rounds.
+ * @returns {{totalBlocks: number, yLevel: number, reachedBedrock: boolean, rank: string}}
  */
 export function evaluateRun(totalBlocks) {
   const blocks = Math.max(0, Math.round(totalBlocks));

@@ -1,3 +1,4 @@
+/* @ts-self-types="./nickValidator.d.ts" */
 /**
  * Zero-False-Positive Public Leaderboard Nickname Guard
  * Powering Minellion Games (https://minelliongames.com/leaderboard)
@@ -19,6 +20,12 @@ const EXACT_TOKEN_BAN_RE =
 const SUBSTRING_BAN_RE =
   /(fuck|fuk|shit|bitch|nigg|faggot|retard|whore|slut|porn|nazi|hitler|molest)/;
 
+/**
+ * Strip invisible control/zero-width characters and collapse repeated whitespace.
+ *
+ * @param {string} raw - Raw user text.
+ * @returns {string}
+ */
 export function sanitizePublicInput(raw) {
   return String(raw || "")
     .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\uFEFF]/g, "")
@@ -40,6 +47,12 @@ function foldLeet(text) {
 /**
  * Validate public nickname/room title text.
  * Returns empty string ("") if valid, or a user-facing validation error string.
+ *
+ * @param {string} raw - Raw input string.
+ * @param {number} [minLen=2] - Minimum character length.
+ * @param {number} [maxLen=24] - Maximum character length.
+ * @param {string} [label="nickname"] - Field name for error messages.
+ * @returns {string}
  */
 export function validatePublicText(raw, minLen = 2, maxLen = 24, label = "nickname") {
   const field = label || "nickname";
@@ -69,6 +82,12 @@ export function validatePublicText(raw, minLen = 2, maxLen = 24, label = "nickna
   return "";
 }
 
+/**
+ * Return true if the nickname passes public leaderboard validation.
+ *
+ * @param {string} raw - Raw nickname string.
+ * @returns {boolean}
+ */
 export function isCleanNickname(raw) {
   return validatePublicText(raw, 2, 24, "nickname") === "";
 }
