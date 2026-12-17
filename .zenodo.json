@@ -1,0 +1,31 @@
+{
+  "title": "minecraft-trivia-bot-engine: Zero-LLM Finite-State Trivia Bot Scheduler and Collision-Safe Multi-Candidate Entity Matcher",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Song, Jack"
+    }
+  ],
+  "description": "<p>Zero-dependency vanilla JavaScript engine implementing 5 human-like finite-state bot personas with fuse-panic reaction curves, 2-stage typing previews, zero-false-positive nickname moderation, and an 848-entity collision-safe multi-candidate resolver under a 100 KB edge bundle budget. Independent fan project; not affiliated with Mojang, Microsoft, HydroMC, or minellion.io.</p><p>Live browser demo: <a href=\"https://minelliongames.com/\">Minellion Games</a> (<a href=\"https://minelliongames.com/creeper-party\">Creeper Party 5-Bot Mode</a>, <a href=\"https://minelliongames.com/unlimited\">Unlimited Drill</a>, <a href=\"https://minelliongames.com/rarity-guide\">Rarity Guide</a>).</p>",
+  "keywords": [
+    "javascript",
+    "game-ai",
+    "finite-state-machine",
+    "fuzzy-matching",
+    "browser-game",
+    "trivia-engine"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://minelliongames.com/",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "https://github.com/sunrain113/minecraft-trivia-bot-engine",
+      "relation": "isSupplementTo",
+      "resource_type": "software"
+    }
+  ]
+}
