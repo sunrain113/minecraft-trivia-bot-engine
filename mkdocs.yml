@@ -1,14 +1,14 @@
-site_name: Minecraft Trivia Bot Engine & Collision-Safe Resolver
+﻿site_name: Minecraft Trivia Bot Engine & Collision-Safe Resolver
 site_description: Zero-LLM finite-state multiplayer trivia bot scheduler and 848-entity collision-safe matcher in vanilla JavaScript (independent fan project, not affiliated with Mojang, Microsoft, or minellion.io).
 repo_url: https://github.com/sunrain113/minecraft-trivia-bot-engine
 repo_name: sunrain113/minecraft-trivia-bot-engine
-docs_dir: .
+docs_dir: rtd-docs
 
 theme:
   name: readthedocs
 
 nav:
-  - Engine Architecture & Benchmarks: README.md
+  - Engine Architecture & Benchmarks: index.md
   - Minellion Games Daily Dig: https://minelliongames.com/
   - Creeper Party (5 Local Bots): https://minelliongames.com/creeper-party
   - Unlimited 848-Entity Drill: https://minelliongames.com/unlimited
