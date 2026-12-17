@@ -1,4 +1,6 @@
-﻿# minecraft-trivia-bot-engine (`v1.2.0`)
+# minecraft-trivia-bot-engine (`v1.2.0`)
+
+> **[馃摌 Read the Docs](https://minecraft-trivia-bot-engine.readthedocs.io/en/latest/)** 路 **[馃彌锔?Zenodo DOI `10.5281/zenodo.25320161`](https://zenodo.org/records/25320161)** 路 **[馃摝 JSR Package](https://jsr.io/@sunrain113/minecraft-trivia-bot-engine)** 路 **[馃寪 GitHub Pages Sandbox](https://sunrain113.github.io/minecraft-trivia-bot-engine/)** 路 **[馃幃 Play Minellion Games](https://minelliongames.com/)** <!-- TIER2_TOP_BAR -->
 
 Zero-dependency vanilla ESM toolkit behind **[Minellion Games](https://minelliongames.com/)** — an independent, free, zero-login browser Minecraft Java 26.4 / Bedrock 26.70 reverse-trivia game spanning **848 curated entities**, **114 prompts**, and **309 aliases**.
 
@@ -70,9 +72,13 @@ git clone https://github.com/sunrain113/minecraft-trivia-bot-engine.git
 cd minecraft-trivia-bot-engine
 
 # Run unit tests
+
+> **[馃摌 Read the Docs](https://minecraft-trivia-bot-engine.readthedocs.io/en/latest/)** 路 **[馃彌锔?Zenodo DOI `10.5281/zenodo.25320161`](https://zenodo.org/records/25320161)** 路 **[馃摝 JSR Package](https://jsr.io/@sunrain113/minecraft-trivia-bot-engine)** 路 **[馃寪 GitHub Pages Sandbox](https://sunrain113.github.io/minecraft-trivia-bot-engine/)** 路 **[馃幃 Play Minellion Games](https://minelliongames.com/)** <!-- TIER2_TOP_BAR -->
 npm test
 
 # Run 500-turn Monte Carlo persona benchmark
+
+> **[馃摌 Read the Docs](https://minecraft-trivia-bot-engine.readthedocs.io/en/latest/)** 路 **[馃彌锔?Zenodo DOI `10.5281/zenodo.25320161`](https://zenodo.org/records/25320161)** 路 **[馃摝 JSR Package](https://jsr.io/@sunrain113/minecraft-trivia-bot-engine)** 路 **[馃寪 GitHub Pages Sandbox](https://sunrain113.github.io/minecraft-trivia-bot-engine/)** 路 **[馃幃 Play Minellion Games](https://minelliongames.com/)** <!-- TIER2_TOP_BAR -->
 npm run benchmark
 ```
 
@@ -134,6 +140,33 @@ After launching [Minellion Games](https://minelliongames.com/) and collecting th
 See [`data/catalog-stats.json`](https://github.com/sunrain113/minecraft-trivia-bot-engine/blob/main/data/catalog-stats.json) for the baseline dataset summary.
 
 ---
+
+<!-- TIER2_MIRRORS_START -->
+## Documentation, Permanent DOI & Interactive Mirrors
+
+- **Technical Documentation (Read the Docs):** [minecraft-trivia-bot-engine.readthedocs.io/en/latest/](https://minecraft-trivia-bot-engine.readthedocs.io/en/latest/)
+- **Citable Software Archive (CERN Zenodo):** [Record `25320161` 鈥?DOI `10.5281/zenodo.25320161`](https://zenodo.org/records/25320161)
+- **JSR Registry (`@sunrain113/minecraft-trivia-bot-engine`):** [jsr.io/@sunrain113/minecraft-trivia-bot-engine](https://jsr.io/@sunrain113/minecraft-trivia-bot-engine)
+- **GitHub Pages Interactive Resolver & Bot Playground:** [sunrain113.github.io/minecraft-trivia-bot-engine/](https://sunrain113.github.io/minecraft-trivia-bot-engine/)
+- **Open-Source Index & Architecture Log:** [Black Duck Open Hub](https://openhub.net/p/minecraft-trivia-bot-engine) 路 [Hackaday.io Zero-LLM State-Machine Project](https://hackaday.io/project/207807-zero-llm-state-machine-bot-engine-for-trivia)
+- **Runnable Micro-Demos & Standalone Builds:** [GitHub Gist](https://gist.github.com/sunrain113/a1d49103b50431dd4a5789dba636d072) 路 [CodePen](https://codepen.io/Jack-Song/pen/emWoqQV) 路 [JSFiddle](https://jsfiddle.net/rub4zpks/1/) 路 [itch.io](https://sunrain113.itch.io/minellion-games) 路 [Game Jolt](https://gamejolt.com/games/minellion-games/1125209) 路 [iDev.Games](https://idev.games/game/minellion-games)
+
+*Disclosure: Minellion Games is an independent fan project, not affiliated with minellion.io, HydroMC, Mojang, or Microsoft.*
+
+### Citation (BibTeX)
+
+``bibtex
+@software{song_2026_minecraft_trivia_bot_engine,
+  author       = {Song, Jack},
+  title        = {Zero-LLM Trivia Bot Engine & Multi-Candidate Entity Resolver (Vanilla JS)},
+  year         = 2026,
+  publisher    = {Zenodo},
+  version      = {v1.2.1},
+  doi          = {10.5281/zenodo.25320161},
+  url          = {https://zenodo.org/records/25320161}
+}
+``
+<!-- TIER2_MIRRORS_END -->
 
 ## License
 
